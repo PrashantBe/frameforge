@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameForge — Live video benchmark</title>
+<meta name="description" content="Race JavaScript, scalar C++ WebAssembly and SIMD on the same video frames. Run the benchmark in your browser, with your own footage.">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><img src="logo.svg" width="33" height="33" alt="">FrameForge</div>
+  <span class="badge">VIDEO LAB</span>
+  <div class="spacer"></div>
+  <button id="guide" class="link" title="How it works"><i data-icon="guide"></i><span>How it works</span></button>
+  <a class="link" title="GitHub repository" href="https://github.com/PrashantBe/frameforge" target="_blank" rel="noopener"><i data-icon="github"></i><span>GitHub</span></a>
+  <button id="run" class="primary" disabled><i data-icon="bolt"></i>Run benchmark</button>
+</div></header>
+<main class="wrap">
+  <div class="toolbar">
+    <div class="group">
+      <div class="dropdown"><i data-icon="film"></i><select id="source" aria-label="Video source"><option value="demo">Sunset Drive</option><option value="file">Open video…</option><option value="camera">Webcam</option></select><i data-icon="down"></i></div>
+      <input hidden type="file" accept="video/*" id="file">
+      <button class="icon" id="upload" title="Open local video" aria-label="Open local video"><i data-icon="upload"></i></button>
+      <button class="icon" id="camera" title="Use webcam" aria-label="Use webcam"><i data-icon="camera"></i></button>
+    </div>
+    <div class="group effects">
+      <div class="dropdown"><i data-icon="sliders"></i><select aria-label="Filter" id="filter">
+        <option value="sobel">Sobel edges</option><option value="motion">Motion mask</option><option value="sharpen">Sharpen</option><option value="blur">Soft blur</option><option value="emboss">Emboss</option>
+      </select><i data-icon="down"></i></div>
+      <label for="mix">Mix</label><input type="range" id="mix" min="0" max="100" value="18" title="Blend filter output with color video"><output for="mix" id="mixVal">18%</output>
+    </div>
+    <div class="spacer"></div>
+    <div class="dropdown res"><i data-icon="screen"></i><select id="size" aria-label="Processing resolution"><option value="640">360p</option><option value="1280" selected>720p</option><option value="1920">1080p</option><option value="3840">4K UHD</option></select><i data-icon="down"></i></div>
+  </div>
+  <div id="notice" role="alert" hidden></div>
+  <video id="video" muted playsinline loop preload="auto" hidden></video>
+  <section aria-label="Engine previews" id="lanes"></section>
+  <section class="transport" aria-label="Playback">
+    <button id="play" class="plain" aria-label="Play or pause"><i data-icon="pause"></i></button>
+    <button id="restart" class="plain" title="Restart video" aria-label="Restart video"><i data-icon="restart"></i></button>
+    <span id="time">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek video"><span id="duration">0:12</span>
+    <span class="divide"></span><span id="rate" title="Compared frames per second">— fps</span>
+    <button id="fullscreen" class="plain" aria-label="Toggle fullscreen" title="Toggle fullscreen"><i data-icon="expand"></i></button>
+  </section>
+  <div class="dashboard">
+    <section class="panel graph">
+      <div class="panelHead"><h2>Frame time</h2><span class="live" id="live">LOADING</span><div class="spacer"></div><div class="legend"></div></div>
+      <canvas id="chart" aria-label="Recent per-frame kernel times in milliseconds"></canvas>
+    </section>
+    <section class="panel speed">
+      <div class="panelHead"><h2>Speedup</h2><div class="spacer"></div><span>vs JavaScript</span></div>
+      <div id="bars"></div>
+    </section>
+  </div>
+  <footer>
+    <div id="verify"><i data-icon="check"></i><span>Waiting for first frame</span></div>
+    <span id="info"></span><div class="spacer"></div>
+    <button id="reset" class="link"><i data-icon="restart"></i>Reset stats</button>
+  </footer>
+</main>
+<dialog id="modal"><div class="dialoghead"><h2 id="title"></h2><button class="plain" id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+<template id="help">
+  <p>Choose a video or drop one onto the page. Your media stays on this device. Select a filter, then drag <b>Mix</b> between original color and processed output. Click any preview to enlarge it.</p>
+  <h3>Three engines, identical pixels</h3>
+  <p>One worker converts each sampled frame to 8-bit luminance at the selected size. JavaScript, scalar C++ WebAssembly and C++ with 128-bit SIMD run sequentially in rotating order. Every output byte is checked. The three panes then share one verified 640 × 360 preview. Motion compares the last two sampled frames.</p>
+  <h3>What the numbers mean</h3>
+  <p>The cards show the median filter time over the last 21 samples. Each live sample averages 1–4 passes. The chart tracks recent samples and the bars compare median times. Playback fps counts complete comparisons per second, including drawing and verification. Slow devices skip source frames.</p>
+  <p><b>Run benchmark</b> freezes the current input for six warm-up batches and 15 measured batches. Timings exclude decoding, resizing, memory copies, verification and display. Short measurements can be limited by timer precision.</p>
+  <h3>Shortcuts</h3><p>Space to pause, 1–3 to focus a preview, Esc to return. Use the source menu to return to Sunset Drive and stop the camera.</p>
+  <a href="https://github.com/PrashantBe/frameforge/blob/main/ROADMAP.md" target="_blank" rel="noopener">Explore the Forge roadmap ↗</a>
+</template>
+<script src="app.js"></script>
+</body></html>
